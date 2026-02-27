@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="prayer times.CSS">
+   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <Div class="header">
+            <h1>Prayer Times</h1>
+            <p class="today">today </p>
+        </Div>
+        <div class="aside">
+            <div class="city">
+                <h2>city</h2>
+                <div class="mycity">
+                    <div class="ccc">
+                        <p>safi</p>
+                        <p>fes</p>
+                         <p>agadir</p>
+                          <p>safi</p>
+                           <p>fes</p>
+                            <p>agadir</p>
+                             <p>safi</p>
+                              <p>fes</p>
+                      
+                   
+                    </div>
+                      
+                </div>
+            </div>
+            <div class="prayer">
+                <h2>prayer</h2>
+                <div class="myprayer">
+                    <p>Dawn Prayer</p>
+                    <p>Noon Prayer</p>
+                    <p>Afternoon Prayer</p>
+                    <p>Sunset Prayer</p>
+                    <p>Night Prayer</p>
+                </div>
+                
+            </div>
+            <div class="time">
+                <h2>time</h2>
+                <div class="mytime">
+                    <p>05:07</p>
+                    <p>01:00</p>
+                    <p>04:30</p>
+                    <p>07:07</p>
+                    <p>08:26</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // today
+            let today = document.querySelector(".today") 
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+            const hours = String(now.getHours()).padStart(2, "0");
+            const minutes = String(now.getMinutes()).padStart(2, "0");
+            const seconds = String(now.getSeconds()).padStart(2, "0");
+            today.innerHTML =  `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
+        // get city
+        const moroccanCities = [
+                "Casablanca","Rabat","Fes","Marrakech","Tanger","Agadir",
+                "Meknes","Oujda","Tetouan","El Jadida","Safi","Khouribga",
+                "Beni Mellal","Nador","Al Hoceima","Larache","Kenitra",
+                "Settat","Ouarzazate","Errachidia","Laayoune","Dakhla"
+                ];
+        function CityPrayer() {
+            let mycity = document.querySelector(".mycity");
+            mycity.innerHTML = "";
+
+            for( let city of moroccanCities) {
+                let newCities = ` 
+                                <p onclick="cityclick('${city}')">${city}</p>
+                                `
+                mycity.innerHTML +=newCities
+            }
+        }
+        function getTodayYYYYMMDD() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        }
+
+
+        function TimePrayer (city){
+            const date = getTodayYYYYMMDD();
+            const url = `https://api.aladhan.com/v1/timingsByCity/${date}?country=MA&method=21&city=${encodeURIComponent(city)}`;
+
+            
+                axios.get(url)
+                .then((response)=>{
+                   const timings = response.data.data.timings;
+                   let mytime = document.querySelector(".mytime");
+                   mytime.innerHTML =""
+                    let newTime = `
+                                <p>${timings.Fajr}</p>
+                                <p>${timings.Dhuhr}</p>
+                                <p>${timings.Asr}</p>
+                                <p>${timings.Maghrib}</p>
+                                <p>${timings.Isha}</p>`
+                    mytime.innerHTML = newTime
+                  
+                })
+                .catch(function (error) {
+                    console.log(error);
+                })
+                    
+                }
+        CityPrayer()
+
+        function cityclick(city){
+        confirm(`Do you want the prayer times for ${city}?`);
+        if (city) {
+        TimePrayer(city);
+        }
+        let active = document.querySelectorAll(".active")
+        for(let a of active){
+            a.classList.remove("active");
+        }
+        city.classList.add("active")
+        
+        }
+    </script>
+</body>
+</html>

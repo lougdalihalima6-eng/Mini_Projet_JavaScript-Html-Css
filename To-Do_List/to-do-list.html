@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style-to-do.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <title>Document</title>
+
+</head>
+<body>
+    <div id="container">
+        <div id="div1">  
+            <div id="div11"> <h2 id="h2">MY TASKS</h2> 
+            </div>
+            <div id="div12">
+                <button id="add"><span class="material-symbols-outlined">add</span></button>
+            </div> 
+        </div>
+         <div id="div2">
+            <div class="div21">
+                <div class="div211">
+                     <h3 class="h3">lire un liver </h3>
+                     <div class="div2111">
+                        <span class="material-symbols-outlined">calendar_month</span>
+                        <p class="time1">20/12/2025</p>
+
+                     </div>
+                </div>
+                <div class="div212">
+                    <button class="delete"><span class="material-symbols-outlined">delete</span></button>
+                    <button class="edit"><span class="material-symbols-outlined">edit</span></button>
+                    <button class="check"><span class="material-symbols-outlined">check_circle</span></button>
+                </div>
+            </div>
+            <div class="div22">
+
+            </div>
+         </div>
+    </div>
+  
+    
+
+
+<script>
+
+    let tasks = [
+        {
+            "titre": "lire un liver",
+            "date": "12/06/2025" ,
+            "isdone": false
+        } ,
+        {
+            "titre": "run",
+            "date": "12/06/2027" ,
+            "isdone": true
+        }
+    ]
+
+    function sauvegarderTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+if(localStorage.getItem("tasks")) {
+    tasks = JSON.parse(localStorage.getItem("tasks"));
+}
+
+
+    function partiehtml() {
+    document.getElementById("div2").innerHTML = ""; 
+    tasks.forEach((task, index) => {
+        let content = `
+        <div id="container">
+            
+            <div class="div21 ${task.isdone ? 'done' : ''}" data-index="${index}">
+
+                <div class="div211">
+                     <h3 class="h3">${task.titre}</h3>
+                     <div class="div2111">
+                        <span class="material-symbols-outlined">calendar_month</span>
+                        <p class="time1">${task.date}</p>
+                     </div>
+                </div>
+                <div class="div212">
+                    <button class="delete" data-index="${index}"><span class="material-symbols-outlined">delete</span></button>
+                    <button class="edit" data-index="${index}"><span class="material-symbols-outlined">edit</span></button>
+                    <button class="check" data-index="${index}"><span class="material-symbols-outlined">${task.isdone ? 'circle' : 'check'}</span>
+</button>
+                </div>
+            </div>
+        </div>`;
+        document.getElementById("div2").innerHTML += content;
+        // marquer une tâche comme faite
+        document.querySelectorAll(".check").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const index = e.currentTarget.getAttribute("data-index");
+                tasks[index].isdone = !tasks[index].isdone;
+                console.log(tasks[index].isdone);
+                sauvegarderTasks();
+                partiehtml();
+            });
+        });
+    });
+
+
+
+    // supprimer
+    document.querySelectorAll(".delete").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            const index = e.currentTarget.getAttribute("data-index");
+            let reponse = confirm("Voulez-vous vraiment supprimer cette tâche ?");
+            if(reponse){
+            tasks.splice(index, 1); 
+            sauvegarderTasks();
+            partiehtml(); 
+            }
+        });
+    });
+
+
+     // modifier 
+    document.querySelectorAll(".edit").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            const index = e.currentTarget.getAttribute("data-index");
+            let reponse = confirm("Voulez-vous vraiment modifier cette tâche ?");
+            let valeurm = prompt("Entrez un devoir  :");
+            if(reponse){
+            const taskm = tasks[index];
+            taskm.titre = valeurm ;
+            sauvegarderTasks();
+            partiehtml(); 
+            }
+        });
+    }); 
+}
+
+// Ajouter 
+const add = document.getElementById("add");
+add.addEventListener("click", () => {
+    let valeur = prompt("Entrez un devoir  :");
+    if(valeur){
+        let time = new Date().toLocaleDateString("fr-FR");
+        let newtask = { "titre": valeur, "date": time, "isdone": false };
+        tasks.push(newtask);
+        sauvegarderTasks();
+        partiehtml();
+    }
+});
+
+partiehtml();
+ 
+
+
+
+
+
+
+</script>
+</body>
+</html>
